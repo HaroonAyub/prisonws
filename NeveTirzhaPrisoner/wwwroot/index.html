@@ -1,0 +1,708 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#12231e">
+  <title>Neve Tirzah | Management</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #1b2924;
+      --muted: #77827c;
+      --line: #e7ebe7;
+      --paper: #fff;
+      --canvas: #f5f7f4;
+      --green: #245c48;
+      --green-dark: #193e32;
+      --green-pale: #e8f1eb;
+      --gold: #c69b58;
+      --red: #a8463d;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--canvas); color: var(--ink); }
+    button, input, select { font: inherit; }
+    button { cursor: pointer; }
+    .app-shell { display: grid; grid-template-columns: 248px minmax(0, 1fr); min-height: 100vh; }
+    .sidebar {
+      display: flex; flex-direction: column; padding: 28px 18px 20px;
+      background: var(--green-dark); color: #fff;
+    }
+    .brand { display: flex; gap: 12px; align-items: center; padding: 4px 10px 34px; }
+    .brand-mark {
+      display: grid; place-items: center; width: 40px; height: 40px; border-radius: 12px;
+      background: #d7b97e; color: #20372d; font-weight: 800; letter-spacing: -.05em;
+    }
+    .brand-name { font-family: Georgia, serif; font-size: 17px; line-height: 1.15; }
+    .brand-caption { margin-top: 5px; color: #b6c8bf; font-size: 10px; letter-spacing: .14em; text-transform: uppercase; }
+    .nav-label { margin: 0 11px 9px; color: #9eb4a8; font-size: 10px; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; }
+    .nav-list { display: grid; gap: 6px; }
+    .nav-button {
+      display: flex; align-items: center; gap: 12px; width: 100%; padding: 12px 13px;
+      border: 0; border-radius: 9px; background: transparent; color: #d7e2dc;
+      text-align: left; text-decoration: none; transition: background .15s, color .15s;
+    }
+    .nav-button:hover { background: #244e3e; color: #fff; }
+    .nav-button.active { background: #fff; color: var(--green-dark); font-weight: 700; }
+    .nav-icon { display: grid; place-items: center; width: 23px; color: var(--gold); font-size: 18px; }
+    .nav-button.active .nav-icon { color: var(--green); }
+    .sidebar-footer { margin-top: auto; padding: 19px 11px 0; border-top: 1px solid #315545; color: #afc1b6; font-size: 12px; line-height: 1.6; }
+    .sidebar-footer strong { display: block; color: #fff; font-size: 12px; }
+    .main { min-width: 0; padding: 0 42px 44px; }
+    .topbar { display: flex; align-items: center; justify-content: flex-end; gap: 12px; min-height: 74px; border-bottom: 1px solid var(--line); }
+    .api-link { color: var(--green); font-size: 13px; font-weight: 700; text-decoration: none; }
+    .api-link:hover { text-decoration: underline; }
+    .user-chip { display: flex; align-items: center; gap: 9px; margin-left: 18px; font-size: 12px; font-weight: 650; }
+    .avatar { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; background: #e8d9ba; color: #534327; }
+    .page-heading { display: flex; justify-content: space-between; align-items: flex-end; gap: 20px; padding: 35px 0 25px; }
+    .eyebrow { color: var(--green); font-size: 10px; font-weight: 800; letter-spacing: .16em; text-transform: uppercase; }
+    h1 { margin: 8px 0 7px; font-family: Georgia, "Times New Roman", serif; font-size: clamp(29px, 3vw, 38px); font-weight: 500; letter-spacing: -.035em; }
+    .heading-copy { margin: 0; color: var(--muted); font-size: 14px; }
+    .heading-actions { display: flex; gap: 9px; }
+    .button {
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      min-height: 40px; padding: 0 15px; border: 1px solid transparent; border-radius: 8px;
+      background: var(--green); color: #fff; font-size: 13px; font-weight: 700;
+      box-shadow: 0 2px 4px #193e3214; transition: background .15s, transform .15s;
+    }
+    .button:hover { background: #1b4938; transform: translateY(-1px); }
+    .button.secondary { border-color: var(--line); background: #fff; color: var(--ink); box-shadow: none; }
+    .button.secondary:hover { border-color: #cbd6ce; background: #fbfcfb; }
+    .button.danger { background: #fff; border-color: #f0d7d4; color: var(--red); box-shadow: none; }
+    .button.danger:hover { background: #fff7f6; }
+    .button:disabled { cursor: not-allowed; opacity: .48; transform: none; }
+    .stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 15px; margin-bottom: 25px; }
+    .stat-card { display: flex; align-items: center; gap: 14px; padding: 17px 19px; border: 1px solid var(--line); border-radius: 11px; background: var(--paper); }
+    .stat-icon { display: grid; place-items: center; width: 42px; height: 42px; border-radius: 10px; background: var(--green-pale); color: var(--green); font-size: 20px; }
+    .stat-value { font-family: Georgia, serif; font-size: 24px; line-height: 1; }
+    .stat-label { margin-top: 6px; color: var(--muted); font-size: 11px; font-weight: 650; letter-spacing: .06em; text-transform: uppercase; }
+    .panel { overflow: hidden; border: 1px solid var(--line); border-radius: 11px; background: var(--paper); }
+    .panel-head { display: flex; justify-content: space-between; align-items: center; gap: 15px; padding: 19px 21px; border-bottom: 1px solid var(--line); }
+    .panel-title { margin: 0; font-family: Georgia, serif; font-size: 19px; font-weight: 500; }
+    .panel-subtitle { margin: 5px 0 0; color: var(--muted); font-size: 12px; }
+    .toolbar { display: flex; align-items: center; gap: 10px; }
+    .resident-filters { display: flex; gap: 8px; }
+    .resident-filters[hidden] { display: none; }
+    .resident-filter { width: 140px; padding-left: 9px; }
+    .search-wrap { position: relative; }
+    .search-wrap::before { position: absolute; top: 50%; left: 12px; color: #8c9791; content: "⌕"; font-size: 18px; transform: translateY(-54%); }
+    .search { width: min(250px, 30vw); height: 38px; padding: 0 12px 0 34px; border: 1px solid var(--line); border-radius: 7px; outline: 0; background: #fff; font-size: 12px; }
+    .search:focus, .field-control:focus { border-color: #8fb19d; box-shadow: 0 0 0 3px #245c4815; }
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; text-align: left; }
+    th { padding: 12px 20px; background: #fafbf9; color: #77827c; font-size: 10px; font-weight: 750; letter-spacing: .1em; text-transform: uppercase; white-space: nowrap; }
+    td { padding: 14px 20px; border-top: 1px solid #eef0ed; font-size: 12px; vertical-align: middle; }
+    tbody tr:hover { background: #fcfdfb; }
+    .record-name { color: #26352e; font-weight: 700; }
+    .record-meta { margin-top: 4px; color: #8b948e; font-size: 10px; }
+    .pill { display: inline-flex; align-items: center; padding: 5px 8px; border-radius: 99px; background: var(--green-pale); color: var(--green); font-size: 10px; font-weight: 700; white-space: nowrap; }
+    .actions { display: flex; justify-content: flex-end; gap: 6px; white-space: nowrap; }
+    .action-button { padding: 6px 8px; border: 1px solid transparent; border-radius: 6px; background: transparent; color: #627068; font-size: 11px; font-weight: 700; }
+    .action-button:hover:not(:disabled) { border-color: var(--line); background: #fff; color: var(--green); }
+    .action-button.delete:hover:not(:disabled) { color: var(--red); }
+    .action-button:disabled { cursor: not-allowed; opacity: .35; }
+    .empty-state { padding: 48px 20px; color: var(--muted); text-align: center; }
+    .empty-state strong { display: block; margin-bottom: 6px; color: var(--ink); font-family: Georgia, serif; font-size: 18px; font-weight: 500; }
+    .table-footer { display: flex; justify-content: space-between; padding: 13px 20px; border-top: 1px solid var(--line); color: var(--muted); font-size: 11px; }
+    .loading { padding: 32px; color: var(--muted); text-align: center; }
+    dialog { width: min(570px, calc(100vw - 28px)); max-height: min(90vh, 760px); padding: 0; border: 1px solid #dfe5df; border-radius: 13px; background: #fff; color: var(--ink); box-shadow: 0 24px 80px #10231e40; }
+    dialog::backdrop { background: #13251ed1; backdrop-filter: blur(2px); }
+    .dialog-head { display: flex; justify-content: space-between; align-items: flex-start; padding: 22px 24px 16px; border-bottom: 1px solid var(--line); }
+    .dialog-title { margin: 0; font-family: Georgia, serif; font-size: 22px; font-weight: 500; }
+    .dialog-copy { margin: 5px 0 0; color: var(--muted); font-size: 12px; }
+    .close-button { width: 30px; height: 30px; border: 0; border-radius: 7px; background: #f1f4f1; color: #68746d; font-size: 18px; }
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; padding: 20px 24px; }
+    .field { display: grid; gap: 6px; min-width: 0; }
+    .field.wide { grid-column: 1 / -1; }
+    .field-label { color: #66736b; font-size: 10px; font-weight: 750; letter-spacing: .08em; text-transform: uppercase; }
+    .field-control { width: 100%; min-height: 40px; padding: 9px 11px; border: 1px solid #dfe5df; border-radius: 7px; outline: 0; background: #fff; color: var(--ink); font-size: 13px; }
+    .form-note { grid-column: 1 / -1; margin: 0; padding: 10px 12px; border-radius: 7px; background: #fff7e9; color: #765b2e; font-size: 12px; line-height: 1.5; }
+    .dialog-actions { display: flex; justify-content: flex-end; gap: 9px; padding: 15px 24px 20px; border-top: 1px solid var(--line); }
+    .toast { position: fixed; right: 22px; bottom: 22px; z-index: 20; max-width: min(440px, calc(100vw - 44px)); padding: 13px 16px; border-radius: 9px; background: #193e32; color: #fff; box-shadow: 0 12px 35px #10231e35; font-size: 13px; opacity: 0; pointer-events: none; transform: translateY(9px); transition: opacity .2s, transform .2s; }
+    .toast.visible { opacity: 1; transform: translateY(0); }
+    .toast.error { background: #8d3932; }
+    @media (max-width: 850px) {
+      .app-shell { grid-template-columns: 72px minmax(0, 1fr); }
+      .sidebar { padding-right: 10px; padding-left: 10px; }
+      .brand { justify-content: center; padding: 4px 0 30px; }
+      .brand-copy, .nav-label, .nav-text, .sidebar-footer { display: none; }
+      .nav-button { justify-content: center; padding: 12px 8px; }
+      .nav-icon { width: auto; font-size: 20px; }
+      .main { padding-right: 22px; padding-left: 22px; }
+    }
+    @media (max-width: 600px) {
+      .app-shell { display: block; }
+      .sidebar { position: sticky; top: 0; z-index: 5; flex-direction: row; align-items: center; justify-content: space-between; padding: 9px 12px; }
+      .brand { padding: 0; }
+      .brand-mark { width: 34px; height: 34px; }
+      .nav-label, .sidebar-footer { display: none; }
+      .nav-list { display: flex; gap: 3px; }
+      .nav-button { width: 40px; height: 40px; padding: 7px; }
+      .main { padding: 0 14px 30px; }
+      .topbar { min-height: 54px; }
+      .user-chip { display: none; }
+      .page-heading { align-items: flex-start; flex-direction: column; padding: 24px 0 20px; }
+      .heading-actions { width: 100%; }
+      .heading-actions .button { flex: 1; }
+      .stats { gap: 8px; }
+      .stat-card { align-items: flex-start; flex-direction: column; gap: 9px; padding: 12px; }
+      .stat-icon { width: 34px; height: 34px; font-size: 17px; }
+      .stat-value { font-size: 21px; }
+      .stat-label { font-size: 9px; }
+      .panel-head { align-items: flex-start; flex-direction: column; padding: 16px; }
+      .toolbar { width: 100%; }
+      .toolbar { flex-wrap: wrap; }
+      .search-wrap { flex: 1; }
+      .search { width: 100%; }
+      .resident-filters { width: 100%; }
+      .resident-filter { flex: 1; }
+      th, td { padding-right: 13px; padding-left: 13px; }
+      .form-grid { grid-template-columns: 1fr; padding: 17px; }
+      .field.wide, .form-note { grid-column: auto; }
+      .dialog-head { padding: 18px 18px 13px; }
+      .dialog-actions { padding: 13px 17px 17px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-mark">NT</div>
+        <div class="brand-copy">
+          <div class="brand-name">Neve Tirzah</div>
+          <div class="brand-caption">Facility management</div>
+        </div>
+      </div>
+      <div class="nav-label">Management</div>
+      <nav class="nav-list" aria-label="Management sections">
+        <button class="nav-button active" type="button" data-resource="prisoners" title="Residents">
+          <span class="nav-icon" aria-hidden="true">◎</span><span class="nav-text">Residents</span>
+        </button>
+        <button class="nav-button" type="button" data-resource="guards" title="Staff">
+          <span class="nav-icon" aria-hidden="true">◇</span><span class="nav-text">Staff</span>
+        </button>
+        <button class="nav-button" type="button" data-resource="programs" title="Programs">
+          <span class="nav-icon" aria-hidden="true">▤</span><span class="nav-text">Rehabilitation programs</span>
+        </button>
+        <a class="nav-button" href="/discipline-reports.html" title="Discipline reports">
+          <span class="nav-icon" aria-hidden="true">≡</span><span class="nav-text">Discipline reports</span>
+        </a>
+      </nav>
+      <div class="sidebar-footer">
+        <strong>Local management</strong>
+        Records are stored in the connected SQLite database.
+      </div>
+    </aside>
+
+    <main class="main">
+      <div class="topbar">
+        <a class="api-link" href="/swagger">API documentation</a>
+        <div class="user-chip"><span class="avatar">NT</span> Facility administrator</div>
+      </div>
+      <div role="alert" style="margin-top:16px;padding:12px 15px;border:1px solid #e8c98c;border-radius:8px;background:#fff7e9;color:#765b2e;font-size:12px;line-height:1.5">
+        Development demo only: this app has no authentication or production security controls. Use fictional/test records only; do not enter real resident or staff information.
+      </div>
+
+      <section class="page-heading">
+        <div>
+          <div class="eyebrow">Operations overview</div>
+          <h1 id="page-title">Resident records</h1>
+          <p class="heading-copy" id="page-copy">Manage resident details and staff assignments.</p>
+        </div>
+        <div class="heading-actions">
+          <button class="button secondary" id="refresh-button" type="button">Refresh data</button>
+          <button class="button" id="add-button" type="button"><span aria-hidden="true">+</span> Add record</button>
+        </div>
+      </section>
+
+      <section class="stats" aria-label="Record totals">
+        <article class="stat-card">
+          <div class="stat-icon" aria-hidden="true">◎</div>
+          <div><div class="stat-value" id="resident-count">—</div><div class="stat-label">Residents</div></div>
+        </article>
+        <article class="stat-card">
+          <div class="stat-icon" aria-hidden="true">◇</div>
+          <div><div class="stat-value" id="staff-count">—</div><div class="stat-label">Staff members</div></div>
+        </article>
+        <article class="stat-card">
+          <div class="stat-icon" aria-hidden="true">▤</div>
+          <div><div class="stat-value" id="program-count">—</div><div class="stat-label">Programs</div></div>
+        </article>
+      </section>
+
+      <section class="panel">
+        <div class="panel-head">
+          <div>
+            <h2 class="panel-title" id="table-title">All residents</h2>
+            <p class="panel-subtitle" id="table-copy">Resident details and assigned staff.</p>
+          </div>
+          <div class="toolbar">
+            <label class="search-wrap">
+              <span class="sr-only" hidden>Search resident records</span>
+              <input class="search" id="search-input" type="search" placeholder="Search residents by name or ADC..." autocomplete="off">
+            </label>
+            <div class="resident-filters" id="resident-filters">
+              <label class="sr-only" hidden for="gender-filter">Filter residents by gender</label>
+              <select class="search resident-filter" id="gender-filter" aria-label="Filter residents by gender">
+                <option value="">All genders</option><option>Female</option><option>Male</option>
+                <option>Non-binary</option><option>Prefer not to say</option><option>Unspecified</option>
+              </select>
+              <label class="sr-only" hidden for="status-filter">Filter residents by status</label>
+              <select class="search resident-filter" id="status-filter" aria-label="Filter residents by status">
+                <option value="">All statuses</option><option>Active</option><option>Inactive</option>
+                <option>Released</option><option>Transferred</option>
+              </select>
+            </div>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead id="table-head"></thead>
+            <tbody id="table-body"><tr><td class="loading" colspan="6">Connecting to the management API...</td></tr></tbody>
+          </table>
+        </div>
+        <div class="table-footer"><span id="record-count">Loading records...</span><span>Changes are saved to the database</span></div>
+      </section>
+    </main>
+  </div>
+
+  <dialog id="record-dialog" aria-labelledby="dialog-title">
+    <div class="dialog-head">
+      <div>
+        <h2 class="dialog-title" id="dialog-title">Add record</h2>
+        <p class="dialog-copy" id="dialog-copy">Enter the details below.</p>
+      </div>
+      <button class="close-button" type="button" data-close aria-label="Close dialog">×</button>
+    </div>
+    <form id="record-form">
+      <div class="form-grid" id="form-fields"></div>
+      <div class="dialog-actions">
+        <button class="button secondary" type="button" data-close>Cancel</button>
+        <button class="button" id="save-button" type="submit">Save record</button>
+      </div>
+    </form>
+  </dialog>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    const state = {
+      current: "prisoners",
+      search: "",
+      gender: "",
+      status: "",
+      records: { prisoners: [], guards: [], programs: [] },
+      errors: {},
+      toastTimer: null
+    };
+
+    const definitions = {
+      prisoners: {
+        endpoint: "/api/Prisoner",
+        title: "Resident records",
+        singular: "resident",
+        tableTitle: "All residents",
+        description: "Manage resident details and staff assignments.",
+        tableCopy: "Resident details and assigned staff.",
+        headers: ["Resident", "Date of birth", "Years in facility", "Religion", "Assigned staff", "Actions"]
+      },
+      guards: {
+        endpoint: "/api/PrisonerGuard",
+        title: "Staff records",
+        singular: "staff member",
+        tableTitle: "All staff members",
+        description: "Manage facility staff, roles, shifts, and pay.",
+        tableCopy: "Staff information and assigned shift details.",
+        headers: ["Staff member", "Role", "Shift", "Hourly salary", "Residents", "Actions"]
+      },
+      programs: {
+        endpoint: "/api/RehabilitationPrograms",
+        title: "Rehabilitation programs",
+        singular: "program",
+        tableTitle: "All programs",
+        description: "Manage program schedules, moderators, and capacity.",
+        tableCopy: "Program details and current capacity.",
+        headers: ["Program", "Moderator", "Day", "Duration", "Capacity", "Actions"]
+      }
+    };
+
+    const enumLabels = {
+      religion: ["Christianity", "Islam", "Judaism"],
+      role: ["Prison officer", "Supervisor", "Support", "Mental health", "Emergency"],
+      shift: ["Morning", "Noon", "Evening", "Night"],
+      day: ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"],
+      program: ["Educational", "Parenting skills", "Anger management", "Drug abuse treatment", "Vocational training"]
+    };
+
+    const escapeHtml = value => String(value ?? "").replace(/[&<>"']/g, character => ({
+      "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;"
+    })[character]);
+
+    const enumLabel = (group, value) => enumLabels[group][Number(value)] ?? "—";
+    const dateOnly = value => value ? String(value).slice(0, 10) : "—";
+    const money = value => Number(value || 0).toLocaleString(undefined, { style: "currency", currency: "ILS" });
+
+    async function request(url, options = {}) {
+      const headers = new Headers(options.headers || {});
+      if (options.body) headers.set("Content-Type", "application/json");
+      const response = await fetch(url, { ...options, headers });
+      const text = await response.text();
+      let payload = null;
+      if (text) {
+        try { payload = JSON.parse(text); }
+        catch { payload = text; }
+      }
+      if (!response.ok) {
+        const detail = payload && typeof payload === "object"
+          ? (payload.detail || payload.title || payload.message)
+          : payload;
+        throw new Error(detail || `Request failed (${response.status}).`);
+      }
+      return payload;
+    }
+
+    function showToast(message, isError = false) {
+      const toast = document.getElementById("toast");
+      toast.textContent = message;
+      toast.classList.toggle("error", isError);
+      toast.classList.add("visible");
+      clearTimeout(state.toastTimer);
+      state.toastTimer = setTimeout(() => toast.classList.remove("visible"), 3600);
+    }
+
+    function displayValue(resource, record) {
+      if (resource === "prisoners") {
+        const file = record;
+        return [
+          record.name, file.firstName, file.middleInitial, file.lastName, record.id,
+          file.adcNumber, file.gender, file.status, file.institution, file.unit,
+          dateOnly(record.dateBirth), record.yearsInPrison,
+          enumLabel("religion", record.religion), record.prisonGuard?.name
+        ].join(" ").toLowerCase();
+      }
+      if (resource === "guards") {
+        return [record.name, enumLabel("role", record.role), enumLabel("shift", record.shiftTime)].join(" ").toLowerCase();
+      }
+      return [
+        enumLabel("program", record.programs), record.moderator,
+        enumLabel("day", record.dayOfWeek)
+      ].join(" ").toLowerCase();
+    }
+
+    function actionsCell(resource, record) {
+      const assignedResidents = resource === "guards" &&
+        state.records.prisoners.some(prisoner => Number(prisoner.prisonGuard?.id) === Number(record.id));
+      const deleteHint = assignedResidents
+        ? "Reassign this staff member's residents before deleting"
+        : "Delete this record";
+      return `<div class="actions">
+        ${resource === "prisoners"
+          ? `<a class="action-button" href="/resident-file.html?id=${Number(record.id)}">Open file</a>`
+          : ""}
+        <button class="action-button" type="button" data-action="edit" data-id="${Number(record.id)}">Edit</button>
+        <button class="action-button delete" type="button" data-action="delete" data-id="${Number(record.id)}"
+          title="${escapeHtml(deleteHint)}" ${assignedResidents ? "disabled" : ""}>Delete</button>
+      </div>`;
+    }
+
+    function recordRow(resource, record) {
+      const idCell = `<div class="record-name">${escapeHtml(record.name || enumLabel("program", record.programs))}</div>
+        <div class="record-meta">Record #${Number(record.id)}</div>`;
+      let cells;
+      if (resource === "prisoners") {
+        cells = [
+          idCell,
+          escapeHtml(dateOnly(record.dateBirth)),
+          escapeHtml(record.yearsInPrison ?? "—"),
+          `<span class="pill">${escapeHtml(enumLabel("religion", record.religion))}</span>`,
+          escapeHtml(record.prisonGuard?.name || "Unassigned")
+        ];
+      } else if (resource === "guards") {
+        const assignedCount = state.records.prisoners.filter(
+          prisoner => Number(prisoner.prisonGuard?.id) === Number(record.id)
+        ).length;
+        cells = [
+          idCell,
+          escapeHtml(enumLabel("role", record.role)),
+          `<span class="pill">${escapeHtml(enumLabel("shift", record.shiftTime))}</span>`,
+          escapeHtml(money(record.hourlySalary)),
+          escapeHtml(assignedCount)
+        ];
+      } else {
+        cells = [
+          `<div class="record-name">${escapeHtml(enumLabel("program", record.programs))}</div>
+            <div class="record-meta">Record #${Number(record.id)}</div>`,
+          escapeHtml(record.moderator),
+          `<span class="pill">${escapeHtml(enumLabel("day", record.dayOfWeek))}</span>`,
+          `${escapeHtml(record.lengthInMonths ?? 0)} months`,
+          `${escapeHtml(record.currentNumOfPrisoners ?? 0)} / ${escapeHtml(record.maxNumOfPrisoners ?? 0)}`
+        ];
+      }
+      return `<tr>${cells.map(cell => `<td>${cell}</td>`).join("")}<td>${actionsCell(resource, record)}</td></tr>`;
+    }
+
+    function render() {
+      const resource = state.current;
+      const definition = definitions[resource];
+      document.title = `Neve Tirzah | ${definition.title}`;
+      document.getElementById("page-title").textContent = definition.title;
+      document.getElementById("page-copy").textContent = definition.description;
+      document.getElementById("table-title").textContent = definition.tableTitle;
+      document.getElementById("table-copy").textContent = definition.tableCopy;
+      const residentFilters = resource === "prisoners";
+      document.getElementById("resident-filters").hidden = !residentFilters;
+      document.getElementById("search-input").placeholder = residentFilters
+        ? "Search by name, resident ID, ADC, or location..."
+        : "Search records...";
+      document.querySelectorAll("[data-resource]").forEach(button => {
+        button.classList.toggle("active", button.dataset.resource === resource);
+      });
+
+      document.getElementById("resident-count").textContent = state.records.prisoners.length;
+      document.getElementById("staff-count").textContent = state.records.guards.length;
+      document.getElementById("program-count").textContent = state.records.programs.length;
+      document.getElementById("table-head").innerHTML =
+        `<tr>${definition.headers.map(header => `<th>${escapeHtml(header)}</th>`).join("")}</tr>`;
+
+      const body = document.getElementById("table-body");
+      if (state.errors[resource]) {
+        body.innerHTML = `<tr><td class="empty-state" colspan="${definition.headers.length}">
+          <strong>Could not load ${escapeHtml(definition.title.toLowerCase())}</strong>
+          ${escapeHtml(state.errors[resource])}
+        </td></tr>`;
+        document.getElementById("record-count").textContent = "Data could not be loaded";
+        return;
+      }
+
+      const needle = state.search.trim().toLowerCase();
+      const records = state.records[resource].filter(record => {
+        const matchesText = !needle || displayValue(resource, record).includes(needle);
+        const matchesGender = resource !== "prisoners" || !state.gender ||
+          String(record.gender || "Unspecified").toLowerCase() === state.gender.toLowerCase();
+        const matchesStatus = resource !== "prisoners" || !state.status ||
+          String(record.status || "Active").toLowerCase() === state.status.toLowerCase();
+        return matchesText && matchesGender && matchesStatus;
+      });
+      if (!records.length) {
+        const hasRecords = state.records[resource].length > 0;
+        body.innerHTML = `<tr><td class="empty-state" colspan="${definition.headers.length}">
+          <strong>${hasRecords ? "No matching records" : `No ${escapeHtml(definition.singular)} records yet`}</strong>
+          ${hasRecords ? "Try a different search." : "Use the button above to add the first record."}
+        </td></tr>`;
+      } else {
+        body.innerHTML = records.map(record => recordRow(resource, record)).join("");
+      }
+      document.getElementById("record-count").textContent =
+        `${records.length} ${records.length === 1 ? definition.singular : `${definition.singular}s`}${needle || state.gender || state.status ? " found" : ""}`;
+    }
+
+    async function loadData() {
+      const entries = Object.entries(definitions);
+      await Promise.all(entries.map(async ([resource, definition]) => {
+        try {
+          const endpoint = resource === "prisoners" ? "/api/resident-files/search" : definition.endpoint;
+          const records = await request(endpoint);
+          state.records[resource] = Array.isArray(records) ? records : [];
+          delete state.errors[resource];
+        } catch (error) {
+          state.errors[resource] = error.message;
+        }
+      }));
+      render();
+    }
+
+    function inputField(name, label, type, value = "", attributes = "", wide = false) {
+      return `<label class="field ${wide ? "wide" : ""}">
+        <span class="field-label">${escapeHtml(label)}</span>
+        <input class="field-control" name="${escapeHtml(name)}" type="${escapeHtml(type)}"
+          value="${escapeHtml(value)}" ${attributes}>
+      </label>`;
+    }
+
+    function selectField(name, label, options, value, wide = false) {
+      const choices = options.map((option, index) =>
+        `<option value="${index}" ${Number(value) === index ? "selected" : ""}>${escapeHtml(option)}</option>`
+      ).join("");
+      return `<label class="field ${wide ? "wide" : ""}">
+        <span class="field-label">${escapeHtml(label)}</span>
+        <select class="field-control" name="${escapeHtml(name)}" required>${choices}</select>
+      </label>`;
+    }
+
+    function guardField(selectedId) {
+      const options = state.records.guards.map(guard =>
+        `<option value="${Number(guard.id)}" ${Number(selectedId) === Number(guard.id) ? "selected" : ""}>
+          ${escapeHtml(guard.name)} (#${Number(guard.id)})
+        </option>`
+      ).join("");
+      return `<label class="field wide">
+        <span class="field-label">Assigned staff member</span>
+        <select class="field-control" name="guardId" required>
+          <option value="">Choose staff member</option>${options}
+        </select>
+      </label>`;
+    }
+
+    function formMarkup(resource, record) {
+      if (resource === "prisoners") {
+        const noGuards = state.records.guards.length === 0;
+        return [
+          inputField("name", "Full name", "text", record?.name || "", "required maxlength=\"120\""),
+          inputField("dateBirth", "Date of birth", "date", dateOnly(record?.dateBirth), "required"),
+          inputField("yearsInPrison", "Years in facility", "number", record?.yearsInPrison ?? 0, "required min=\"0\" max=\"100\""),
+          selectField("religion", "Religion", enumLabels.religion, record?.religion ?? 0),
+          guardField(record?.prisonGuard?.id),
+          noGuards ? `<p class="form-note">Create a staff record first, then assign it to this resident.</p>` : ""
+        ].join("");
+      }
+      if (resource === "guards") {
+        return [
+          inputField("name", "Full name", "text", record?.name || "", "required maxlength=\"120\"", true),
+          selectField("role", "Role", enumLabels.role, record?.role ?? 0),
+          selectField("shiftTime", "Shift", enumLabels.shift, record?.shiftTime ?? 0),
+          inputField("hourlySalary", "Hourly salary (ILS)", "number", record?.hourlySalary ?? 0, "required min=\"0\" step=\"0.01\"")
+        ].join("");
+      }
+      return [
+        selectField("programs", "Program type", enumLabels.program, record?.programs ?? 0, true),
+        inputField("moderator", "Moderator", "text", record?.moderator || "", "required maxlength=\"120\"", true),
+        selectField("dayOfWeek", "Scheduled day", enumLabels.day, record?.dayOfWeek ?? 0),
+        inputField("lengthInMonths", "Duration (months)", "number", record?.lengthInMonths ?? 1, "required min=\"1\" max=\"120\""),
+        inputField("maxNumOfPrisoners", "Maximum capacity", "number", record?.maxNumOfPrisoners ?? 1, "required min=\"1\""),
+        inputField("currentNumOfPrisoners", "Current participants", "number", record?.currentNumOfPrisoners ?? 0, "required min=\"0\"")
+      ].join("");
+    }
+
+    function openEditor(resource, record = null) {
+      if (resource === "prisoners" && state.records.guards.length === 0) {
+        showToast("Add a staff member before creating a resident record.", true);
+        state.current = "guards";
+        state.search = "";
+        state.gender = "";
+        state.status = "";
+        document.getElementById("search-input").value = "";
+        document.getElementById("gender-filter").value = "";
+        document.getElementById("status-filter").value = "";
+        render();
+        return;
+      }
+
+      const definition = definitions[resource];
+      document.getElementById("dialog-title").textContent =
+        `${record ? "Edit" : "Add"} ${definition.singular}`;
+      document.getElementById("dialog-copy").textContent =
+        record ? `Update the details for record #${record.id}.` : `Create a new ${definition.singular} record.`;
+      document.getElementById("form-fields").innerHTML = formMarkup(resource, record);
+      document.getElementById("save-button").textContent = record ? "Save changes" : "Create record";
+
+      const dialog = document.getElementById("record-dialog");
+      const form = document.getElementById("record-form");
+      form.onsubmit = async event => {
+        event.preventDefault();
+        const saveButton = document.getElementById("save-button");
+        saveButton.disabled = true;
+        try {
+          const values = new FormData(form);
+          const payload = buildPayload(resource, values);
+          const url = record ? `${definition.endpoint}/${record.id}` : definition.endpoint;
+          await request(url, {
+            method: record ? "PUT" : "POST",
+            body: JSON.stringify(payload)
+          });
+          dialog.close();
+          await loadData();
+          showToast(`${definition.singular[0].toUpperCase()}${definition.singular.slice(1)} ${record ? "updated" : "created"} successfully.`);
+        } catch (error) {
+          showToast(error.message, true);
+        } finally {
+          saveButton.disabled = false;
+        }
+      };
+      dialog.showModal();
+    }
+
+    function buildPayload(resource, values) {
+      if (resource === "prisoners") {
+        return {
+          name: values.get("name").trim(),
+          dateBirth: `${values.get("dateBirth")}T00:00:00.000Z`,
+          yearsInPrison: Number(values.get("yearsInPrison")),
+          religion: Number(values.get("religion")),
+          prisonGuardId: Number(values.get("guardId"))
+        };
+      }
+      if (resource === "guards") {
+        return {
+          name: values.get("name").trim(),
+          role: Number(values.get("role")),
+          shiftTime: Number(values.get("shiftTime")),
+          hourlySalary: Number(values.get("hourlySalary"))
+        };
+      }
+      return {
+        programs: Number(values.get("programs")),
+        moderator: values.get("moderator").trim(),
+        dayOfWeek: Number(values.get("dayOfWeek")),
+        lengthInMonths: Number(values.get("lengthInMonths")),
+        maxNumOfPrisoners: Number(values.get("maxNumOfPrisoners")),
+        currentNumOfPrisoners: Number(values.get("currentNumOfPrisoners"))
+      };
+    }
+
+    async function deleteRecord(resource, id) {
+      const record = state.records[resource].find(item => Number(item.id) === Number(id));
+      if (!record) return;
+      if (!window.confirm(`Delete ${definitions[resource].singular} "${record.name || enumLabel("program", record.programs)}"? This cannot be undone.`)) return;
+      try {
+        await request(`${definitions[resource].endpoint}/${id}`, { method: "DELETE" });
+        await loadData();
+        showToast("Record deleted.");
+      } catch (error) {
+        showToast(error.message, true);
+      }
+    }
+
+    document.querySelectorAll("[data-resource]").forEach(button => {
+      button.addEventListener("click", () => {
+        state.current = button.dataset.resource;
+        state.search = "";
+        document.getElementById("search-input").value = "";
+        render();
+      });
+    });
+
+    document.getElementById("add-button").addEventListener("click", () => openEditor(state.current));
+    document.getElementById("refresh-button").addEventListener("click", loadData);
+    document.getElementById("search-input").addEventListener("input", event => {
+      state.search = event.target.value;
+      render();
+    });
+    document.getElementById("gender-filter").addEventListener("change", event => {
+      state.gender = event.target.value;
+      render();
+    });
+    document.getElementById("status-filter").addEventListener("change", event => {
+      state.status = event.target.value;
+      render();
+    });
+    document.getElementById("table-body").addEventListener("click", event => {
+      const button = event.target.closest("[data-action]");
+      if (!button) return;
+      const record = state.records[state.current].find(item => Number(item.id) === Number(button.dataset.id));
+      if (!record) return;
+      if (button.dataset.action === "edit") openEditor(state.current, record);
+      if (button.dataset.action === "delete") deleteRecord(state.current, record.id);
+    });
+    document.querySelectorAll("[data-close]").forEach(button => {
+      button.addEventListener("click", () => document.getElementById("record-dialog").close());
+    });
+    document.getElementById("record-dialog").addEventListener("click", event => {
+      if (event.target === event.currentTarget) event.currentTarget.close();
+    });
+
+    loadData();
+  </script>
+</body>
+</html>

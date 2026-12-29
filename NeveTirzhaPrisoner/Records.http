@@ -1,0 +1,106 @@
+@baseUrl = http://localhost:5290
+
+### Search residents by name, ID, ADC number, gender, or status
+GET {{baseUrl}}/api/resident-files/search?query=TEST-1001&gender=Unspecified&status=Active
+
+### List extended resident files
+GET {{baseUrl}}/api/resident-files
+
+### Get a resident file (use an existing resident ID)
+GET {{baseUrl}}/api/resident-files/1
+
+### Create or replace a resident file
+PUT {{baseUrl}}/api/resident-files/1
+Content-Type: application/json
+
+{
+  "adcNumber": "TEST-1001",
+  "firstName": "Jordan",
+  "middleInitial": "A",
+  "lastName": "Example",
+  "gender": "Unspecified",
+  "race": null,
+  "height": null,
+  "weight": null,
+  "hairColor": null,
+  "eyeColor": null,
+  "admissionDate": "2024-01-15T00:00:00Z",
+  "status": "Active",
+  "custodyClass": null,
+  "internalRisk": null,
+  "institution": "Demo facility",
+  "unit": "Unit A",
+  "lastMovement": null,
+  "projectedRelease": null,
+  "releaseType": null,
+  "prisonRelease": null,
+  "photoData": null,
+  "recordsOfficerName": "Demo Officer",
+  "sentences": [],
+  "workAssignments": [],
+  "programIds": []
+}
+
+### List discipline reports, optionally filtering by resident
+GET {{baseUrl}}/api/discipline-reports?prisonerId=1
+
+### Create a discipline report
+POST {{baseUrl}}/api/discipline-reports
+Content-Type: application/json
+
+{
+  "prisonerId": 1,
+  "staffId": null,
+  "incidentDate": "2024-02-20T14:30:00Z",
+  "issueDate": "2024-02-20T15:00:00Z",
+  "reviewStatus": "Open",
+  "infractionType": "OTHER MINOR INFRACTION",
+  "consequenceTypes": ["Supervisor review"],
+  "categories": ["Property concern"],
+  "summary": "Fictional demo narrative describing the observed facts and chronology.",
+  "appealWindow": "Review process explained.",
+  "followUps": [
+    { "description": "Supervisor review", "dueDate": "2024-02-21T00:00:00Z", "completed": false }
+  ],
+  "welfareReview": {
+    "medicalReviewOffered": true,
+    "rightsAndAppealExplained": true,
+    "interpreterOffered": false,
+    "supervisorReviewCompleted": false,
+    "witnessesAndEvidenceRecorded": true
+  },
+  "additionalNotes": "",
+  "officerAcknowledgement": "Demo Officer",
+  "residentAcknowledgement": ""
+}
+
+### Get a report by ID
+GET {{baseUrl}}/api/discipline-reports/1
+
+### Update a report
+PUT {{baseUrl}}/api/discipline-reports/1
+Content-Type: application/json
+
+{
+  "prisonerId": 1,
+  "staffId": null,
+  "incidentDate": "2024-02-20T14:30:00Z",
+  "issueDate": "2024-02-20T15:00:00Z",
+  "reviewStatus": "Under Review",
+  "infractionType": "OTHER MINOR INFRACTION",
+  "consequenceTypes": ["Supervisor review"],
+  "categories": ["Property concern"],
+  "summary": "Fictional demo narrative updated with a review note.",
+  "appealWindow": "Review process explained.",
+  "followUps": [],
+  "welfareReview": {
+    "medicalReviewOffered": true,
+    "rightsAndAppealExplained": true,
+    "interpreterOffered": false,
+    "supervisorReviewCompleted": true,
+    "witnessesAndEvidenceRecorded": true
+  },
+  "additionalNotes": "Supervisor review recorded.",
+  "officerAcknowledgement": "Demo Officer",
+  "residentAcknowledgement": ""
+}

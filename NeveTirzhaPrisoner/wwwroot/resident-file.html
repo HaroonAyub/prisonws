@@ -1,0 +1,343 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Resident File | Neve Tirzah</title>
+  <link rel="stylesheet" href="/management-records.css">
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="/">Neve Tirzah<small>Facility management</small></a>
+    <nav class="site-nav" aria-label="Management">
+      <a class="active" href="/">Residents</a>
+      <a href="/discipline-reports.html">Discipline reports</a><a href="/swagger">API docs</a>
+    </nav>
+  </header>
+  <main class="page">
+    <div class="warning" role="alert">Development demo only. This app has no authentication or production security controls. Use fictional/test records only; do not enter real resident or staff information.</div>
+    <section class="hero">
+      <div><div class="eyebrow">Consolidated resident record</div><h1 id="resident-title">Loading resident file...</h1>
+        <p class="muted" id="resident-subtitle"></p></div>
+      <div class="actions"><a class="button secondary" href="/">Residents</a>
+        <button class="button secondary" type="button" onclick="window.print()">Print</button>
+        <button class="button" id="save" type="submit" form="resident-file-form">Save resident file</button></div>
+    </section>
+    <div class="warning hidden" id="page-error" role="alert"></div>
+    <section class="card">
+      <div class="card-head"><h2>Resident master record</h2><a class="button secondary" href="/">Manage residents</a></div>
+      <div class="card-body"><div class="grid">
+        <div class="field"><label>Resident name</label><div class="control" id="master-name">—</div></div>
+        <div class="field"><label>Date of birth</label><div class="control" id="master-dob">—</div></div>
+        <div class="field"><label>Years in prison</label><div class="control" id="master-years">—</div></div>
+        <div class="field"><label>Assigned staff</label><div class="control" id="master-staff">—</div></div>
+      </div><p class="hint">Core resident identity and staff assignment are maintained from the dashboard. This page stores the extended file linked to that resident.</p></div>
+    </section>
+    <form id="resident-file-form">
+      <section class="card">
+        <div class="card-head"><div><h2>Identification and physical description</h2><div class="muted">Only enter information needed for authorized facility administration.</div></div></div>
+        <div class="card-body"><div class="grid">
+          <div class="field"><label for="adcNumber">ADC number</label><input class="control" id="adcNumber" maxlength="40"></div>
+          <div class="field"><label for="firstName">First name</label><input class="control" id="firstName" maxlength="100"></div>
+          <div class="field"><label for="middleInitial">Middle initial</label><input class="control" id="middleInitial" maxlength="10"></div>
+          <div class="field"><label for="lastName">Last name</label><input class="control" id="lastName" maxlength="100"></div>
+          <div class="field"><label for="gender">Gender</label><select class="control" id="gender">
+            <option value="">Unspecified</option><option>Female</option><option>Male</option><option>Non-binary</option><option>Prefer not to say</option>
+          </select></div>
+          <div class="field"><label for="race">Race / ethnicity</label><input class="control" id="race" maxlength="100"></div>
+          <div class="field"><label for="height">Height</label><input class="control" id="height" maxlength="30" placeholder="e.g. 5 ft 6 in"></div>
+          <div class="field"><label for="weight">Weight (optional)</label><input class="control" id="weight" type="number" min="0" max="999" step="1"></div>
+          <div class="field"><label for="hairColor">Hair color</label><input class="control" id="hairColor" maxlength="50"></div>
+          <div class="field"><label for="eyeColor">Eye color</label><input class="control" id="eyeColor" maxlength="50"></div>
+          <div class="field"><label for="admissionDate">Admission date</label><input class="control" id="admissionDate" type="date"></div>
+          <div class="field"><label for="status">Resident status</label><select class="control" id="status">
+            <option>Active</option><option>Inactive</option><option>Released</option><option>Transferred</option>
+          </select></div>
+          <div class="field field wide">
+            <label for="photo">Resident photo (optional)</label>
+            <div class="actions"><img class="photo-preview" id="photo-preview" alt="Resident photo preview">
+              <div><input class="control" id="photo" type="file" accept="image/*"><button class="button secondary" id="clear-photo" type="button">Remove photo</button>
+                <div class="hint">Image files up to 1.4 MB are stored in the local SQLite database. Do not upload sensitive images.</div></div>
+            </div>
+          </div>
+        </div></div>
+      </section>
+      <section class="card">
+        <div class="card-head"><h2>Custody, location, and release planning</h2></div>
+        <div class="card-body"><div class="grid">
+          <div class="field"><label for="custodyClass">Custody class</label><input class="control" id="custodyClass" maxlength="100"></div>
+          <div class="field"><label for="internalRisk">Internal risk / alert notes</label><input class="control" id="internalRisk" maxlength="500"></div>
+          <div class="field"><label for="institution">Institution</label><input class="control" id="institution" maxlength="150"></div>
+          <div class="field"><label for="unit">Unit / location</label><input class="control" id="unit" maxlength="100"></div>
+          <div class="field"><label for="lastMovement">Last movement date</label><input class="control" id="lastMovement" type="date"></div>
+          <div class="field"><label for="projectedRelease">Projected release date</label><input class="control" id="projectedRelease" type="date"></div>
+          <div class="field"><label for="releaseType">Release type</label><input class="control" id="releaseType" maxlength="100"></div>
+          <div class="field"><label for="prisonRelease">Release date</label><input class="control" id="prisonRelease" type="date"></div>
+          <div class="field field half"><label for="recordsOfficerName">Records officer</label><input class="control" id="recordsOfficerName" maxlength="200"></div>
+        </div></div>
+      </section>
+      <section class="card">
+        <div class="card-head"><div><h2>Sentence record</h2><div class="muted">Use one row per sentence or commitment. Do not enter unsupported conclusions.</div></div>
+          <button class="button secondary" id="add-sentence" type="button">Add sentence</button></div>
+        <div class="table-wrap">
+          <table><thead><tr><th>Commitment #</th><th>Years</th><th>Months</th><th>County</th><th>Cause #</th><th>Offense date</th><th>Sentence date</th><th>Status</th><th>Offense</th><th>Degree</th><th></th></tr></thead>
+            <tbody id="sentences"></tbody></table>
+        </div>
+      </section>
+      <section class="card">
+        <div class="card-head"><div><h2>Rehabilitation programs</h2><div class="muted">Select existing programs associated with this file.</div></div></div>
+        <div class="card-body"><div class="checks" id="programs"></div></div>
+      </section>
+      <section class="card">
+        <div class="card-head"><div><h2>Work and activity history</h2><div class="muted">Optional work assignment and completion records.</div></div>
+          <button class="button secondary" id="add-work" type="button">Add work record</button></div>
+        <div class="table-wrap">
+          <table><thead><tr><th>Assignment</th><th>Assigned date</th><th>Completed date</th><th></th></tr></thead>
+            <tbody id="work-assignments"></tbody></table>
+        </div>
+      </section>
+    </form>
+    <section class="card">
+      <div class="card-head"><div><h2>Discipline report history</h2><div class="muted">Linked reports are persisted with review and follow-up details.</div></div>
+        <a class="button" id="new-report" href="#">Create report</a></div>
+      <div class="table-wrap"><table><thead><tr><th>Report</th><th>Infraction</th><th>Consequence types</th><th>Incident date</th><th>Status</th><th>Summary</th><th></th></tr></thead>
+        <tbody id="report-history"><tr><td class="empty" colspan="5">Loading report history...</td></tr></tbody></table></div>
+    </section>
+    <p class="footer-note">Resident file changes are saved in SQLite. This development demo is not designed or approved for real resident records.</p>
+  </main>
+  <div id="toast" class="toast hidden" role="status"></div>
+  <script>
+    const $ = id => document.getElementById(id);
+    const residentId = Number(new URLSearchParams(location.search).get("id"));
+    let resident = null;
+    let fileData = {};
+    let photoData = null;
+    let programs = [];
+    const programNames = ["Educational", "Parenting skills", "Anger management", "Drug abuse treatment", "Vocational training"];
+    const esc = value => String(value ?? "").replace(/[&<>"']/g, character => ({
+      "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+    })[character]);
+    const localDate = value => {
+      if (!value) return "";
+      const date = new Date(value);
+      return Number.isNaN(date.getTime()) ? "" : new Date(date.getTime() - date.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+    };
+    const isoDate = value => value ? `${value}T00:00:00Z` : null;
+
+    async function request(url, options = {}) {
+      const response = await fetch(url, {
+        ...options,
+        headers: { "Content-Type": "application/json", ...(options.headers || {}) }
+      });
+      if (!response.ok) throw new Error((await response.text()) || `Request failed (${response.status})`);
+      return response.status === 204 ? null : response.json();
+    }
+
+    async function optionalFile() {
+      const response = await fetch(`/api/resident-files/${residentId}`);
+      if (response.status === 404) return null;
+      if (!response.ok) throw new Error((await response.text()) || `Request failed (${response.status})`);
+      return response.json();
+    }
+
+    function showToast(message, error = false) {
+      const toast = $("toast");
+      toast.textContent = message;
+      toast.classList.toggle("error", error);
+      toast.classList.remove("hidden");
+      clearTimeout(showToast.timeout);
+      showToast.timeout = setTimeout(() => toast.classList.add("hidden"), 4500);
+    }
+
+    function setField(id, value) { $(id).value = value ?? ""; }
+
+    function addSentence(sentence = {}) {
+      const row = document.createElement("tr");
+      const fields = [
+        ["commitmentNumber", "text"], ["years", "number"], ["months", "number"],
+        ["county", "text"], ["causeNumber", "text"], ["offenseDate", "date"],
+        ["sentenceDate", "date"], ["status", "text"], ["offenseType", "text"], ["degree", "text"]
+      ];
+      row.className = "sentence-row";
+      row.innerHTML = fields.map(([key, type]) => {
+        const value = type === "date" ? localDate(sentence[key]) : (sentence[key] ?? "");
+        return `<td><input class="control sentence-${key}" type="${type}" value="${esc(value)}" ${type === "number" ? 'min="0" max="999" step="1"' : ""}></td>`;
+      }).join("") + `<td><button class="button danger remove-row" type="button" aria-label="Remove sentence row">Remove</button></td>`;
+      row.querySelector(".remove-row").addEventListener("click", () => row.remove());
+      $("sentences").append(row);
+    }
+
+    function addWork(assignment = {}) {
+      const row = document.createElement("tr");
+      row.className = "work-row";
+      row.innerHTML = `<td><input class="control work-assignment" maxlength="200" value="${esc(assignment.assignment)}"></td>
+        <td><input class="control work-assigned" type="date" value="${esc(localDate(assignment.assignedDate))}"></td>
+        <td><input class="control work-completed" type="date" value="${esc(localDate(assignment.completedDate))}"></td>
+        <td><button class="button danger remove-row" type="button" aria-label="Remove work record">Remove</button></td>`;
+      row.querySelector(".remove-row").addEventListener("click", () => row.remove());
+      $("work-assignments").append(row);
+    }
+
+    function renderPrograms(selected = []) {
+      $("programs").innerHTML = programs.map(program => {
+        const id = Number(program.id);
+        const label = programNames[Number(program.programs)] || `Program ${id}`;
+        return `<label class="check"><input type="checkbox" class="program-check" value="${esc(id)}" ${selected.includes(id) ? "checked" : ""}>
+          ${esc(label)} <span class="hint">(ID ${esc(id)})</span></label>`;
+      }).join("") || `<div class="muted">No programs have been added to the dashboard yet.</div>`;
+    }
+
+    function renderReportHistory(reports) {
+      $("report-history").innerHTML = reports.length ? reports.map(report => `<tr>
+        <td>${esc(report.reportNumber)}</td><td>${esc(report.data?.infractionType || "—")}</td>
+        <td>${esc((report.data?.consequenceTypes || []).join(", ") || "—")}</td><td>${esc(localDate(report.incidentDate))}</td>
+        <td><span class="pill">${esc(report.reviewStatus)}</span></td><td>${esc(report.data?.summary || "—")}</td>
+        <td><a class="button secondary" href="/discipline-report.html?id=${encodeURIComponent(report.id)}">Open</a></td>
+      </tr>`).join("") : `<tr><td class="empty" colspan="7">No discipline reports are linked to this resident.</td></tr>`;
+    }
+
+    function populateProfile(data) {
+      fileData = data || {};
+      ["adcNumber", "firstName", "middleInitial", "lastName", "gender", "race", "height",
+        "weight", "hairColor", "eyeColor", "status", "custodyClass", "internalRisk", "institution",
+        "unit", "releaseType", "recordsOfficerName"].forEach(key => setField(key, fileData[key]));
+      ["admissionDate", "lastMovement", "projectedRelease", "prisonRelease"].forEach(key => setField(key, localDate(fileData[key])));
+      photoData = fileData.photoData || null;
+      if (photoData) $("photo-preview").src = photoData;
+      else $("photo-preview").removeAttribute("src");
+      $("sentences").replaceChildren();
+      (fileData.sentences || []).forEach(addSentence);
+      if (!(fileData.sentences || []).length) addSentence();
+      $("work-assignments").replaceChildren();
+      (fileData.workAssignments || []).forEach(addWork);
+      if (!(fileData.workAssignments || []).length) addWork();
+      renderPrograms(fileData.programIds || []);
+    }
+
+    function collectProfile() {
+      return {
+        adcNumber: $("adcNumber").value.trim() || null,
+        firstName: $("firstName").value.trim() || null,
+        middleInitial: $("middleInitial").value.trim() || null,
+        lastName: $("lastName").value.trim() || null,
+        gender: $("gender").value || null,
+        race: $("race").value.trim() || null,
+        height: $("height").value.trim() || null,
+        weight: $("weight").value ? Number($("weight").value) : null,
+        hairColor: $("hairColor").value.trim() || null,
+        eyeColor: $("eyeColor").value.trim() || null,
+        admissionDate: isoDate($("admissionDate").value),
+        status: $("status").value,
+        custodyClass: $("custodyClass").value.trim() || null,
+        internalRisk: $("internalRisk").value.trim() || null,
+        institution: $("institution").value.trim() || null,
+        unit: $("unit").value.trim() || null,
+        lastMovement: isoDate($("lastMovement").value),
+        projectedRelease: isoDate($("projectedRelease").value),
+        releaseType: $("releaseType").value.trim() || null,
+        prisonRelease: isoDate($("prisonRelease").value),
+        photoData,
+        recordsOfficerName: $("recordsOfficerName").value.trim() || null,
+        sentences: [...document.querySelectorAll(".sentence-row")].map(row => ({
+          commitmentNumber: row.querySelector(".sentence-commitmentNumber").value.trim() || null,
+          years: Number(row.querySelector(".sentence-years").value || 0),
+          months: Number(row.querySelector(".sentence-months").value || 0),
+          county: row.querySelector(".sentence-county").value.trim() || null,
+          causeNumber: row.querySelector(".sentence-causeNumber").value.trim() || null,
+          offenseDate: isoDate(row.querySelector(".sentence-offenseDate").value),
+          sentenceDate: isoDate(row.querySelector(".sentence-sentenceDate").value),
+          status: row.querySelector(".sentence-status").value.trim() || null,
+          offenseType: row.querySelector(".sentence-offenseType").value.trim() || null,
+          degree: row.querySelector(".sentence-degree").value.trim() || null
+        })).filter(sentence => sentence.commitmentNumber || sentence.county || sentence.causeNumber ||
+          sentence.offenseType || sentence.status || sentence.years || sentence.months),
+        workAssignments: [...document.querySelectorAll(".work-row")].map(row => ({
+          assignment: row.querySelector(".work-assignment").value.trim() || null,
+          assignedDate: isoDate(row.querySelector(".work-assigned").value),
+          completedDate: isoDate(row.querySelector(".work-completed").value)
+        })).filter(item => item.assignment || item.assignedDate || item.completedDate),
+        programIds: [...document.querySelectorAll(".program-check:checked")].map(input => Number(input.value))
+      };
+    }
+
+    async function initialize() {
+      if (!Number.isInteger(residentId) || residentId < 1) {
+        $("page-error").textContent = "Select a resident from the Residents page before opening a file.";
+        $("page-error").classList.remove("hidden");
+        $("save").disabled = true;
+        return;
+      }
+
+      try {
+        const [residentData, file, availablePrograms, reports] = await Promise.all([
+          request(`/api/Prisoner/${residentId}`),
+          optionalFile(),
+          request("/api/RehabilitationPrograms"),
+          request(`/api/discipline-reports?prisonerId=${residentId}`)
+        ]);
+        resident = residentData;
+        programs = availablePrograms;
+        $("resident-title").textContent = resident.name || `Resident ${residentId}`;
+        $("resident-subtitle").textContent = `Resident record ${residentId}`;
+        $("master-name").textContent = resident.name || "—";
+        $("master-dob").textContent = localDate(resident.dateBirth) || "—";
+        $("master-years").textContent = resident.yearsInPrison ?? "—";
+        $("master-staff").textContent = resident.prisonGuard?.name || "Not assigned";
+        $("new-report").href = `/discipline-report.html?prisonerId=${residentId}`;
+        populateProfile(file?.data || {});
+        renderReportHistory(reports);
+      } catch (error) {
+        $("page-error").textContent = error.message;
+        $("page-error").classList.remove("hidden");
+        $("save").disabled = true;
+      }
+    }
+
+    $("add-sentence").addEventListener("click", () => addSentence());
+    $("add-work").addEventListener("click", () => addWork());
+    $("photo").addEventListener("change", async event => {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      if (!["image/png", "image/jpeg", "image/gif", "image/webp"].includes(file.type) || file.size > 1_400_000) {
+        showToast("Choose a PNG, JPEG, GIF, or WebP image smaller than 1.4 MB.", true);
+        event.target.value = "";
+        return;
+      }
+      try {
+        photoData = await new Promise((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onload = () => resolve(reader.result);
+          reader.onerror = () => reject(new Error("Could not read the selected image."));
+          reader.readAsDataURL(file);
+        });
+        $("photo-preview").src = photoData;
+      } catch (error) {
+        showToast(error.message, true);
+      }
+    });
+    $("clear-photo").addEventListener("click", () => {
+      photoData = null;
+      $("photo-preview").removeAttribute("src");
+      $("photo").value = "";
+    });
+    $("resident-file-form").addEventListener("submit", async event => {
+      event.preventDefault();
+      if (!resident) return;
+      $("save").disabled = true;
+      try {
+        await request(`/api/resident-files/${residentId}`, {
+          method: "PUT",
+          body: JSON.stringify(collectProfile())
+        });
+        showToast("Resident file saved.");
+      } catch (error) {
+        showToast(error.message, true);
+      } finally {
+        $("save").disabled = false;
+      }
+    });
+
+    initialize();
+  </script>
+</body>
+</html>

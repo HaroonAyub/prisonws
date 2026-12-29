@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Discipline Reports | Neve Tirzah</title>
+  <link rel="stylesheet" href="/management-records.css">
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="/">Neve Tirzah<small>Facility management</small></a>
+    <nav class="site-nav" aria-label="Management">
+      <a href="/">Residents</a>
+      <a class="active" href="/discipline-reports.html">Discipline reports</a><a href="/swagger">API docs</a>
+    </nav>
+  </header>
+  <main class="page">
+    <div class="warning" role="alert">Development demo only. This app has no authentication or production security controls. Use fictional/test records only; do not enter real resident or staff information.</div>
+    <section class="hero">
+      <div><div class="eyebrow">Incident documentation</div><h1>Discipline reports</h1>
+        <p class="muted">Record incident facts, procedural and welfare checks, review, and follow-up actions.</p>
+      </div>
+      <div class="actions"><a class="button secondary" href="/">Dashboard</a><a class="button" href="/discipline-report.html">Create report</a></div>
+    </section>
+    <section class="card">
+      <div class="card-body">
+        <div class="grid">
+          <div class="field field half"><label for="query">Search reports</label>
+            <input id="query" class="control" type="search" placeholder="Report number, resident, summary..." autocomplete="off"></div>
+          <div class="field"><label for="status">Review status</label>
+            <select id="status" class="control"><option value="">All statuses</option><option>Open</option><option>Under Review</option><option>Appeal Requested</option><option>Follow-up</option><option>Closed</option></select></div>
+          <div class="field"><label for="resident">Resident</label><select id="resident" class="control"><option value="">All residents</option></select></div>
+        </div>
+      </div>
+    </section>
+    <section class="card">
+      <div class="card-head"><div><h2>Report register</h2><div class="muted" id="count">Loading reports...</div></div>
+        <button class="button secondary" id="refresh" type="button">Refresh</button></div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Report</th><th>Resident</th><th>Infraction</th><th>Consequence types</th><th>Incident date</th><th>Staff</th><th>Review status</th><th>Summary</th><th></th></tr></thead>
+          <tbody id="results"><tr><td class="empty" colspan="9">Connecting to the management API...</td></tr></tbody>
+        </table>
+      </div>
+    </section>
+    <p class="footer-note">Reports are persisted in SQLite and linked to existing resident and staff records. Reports are not deleted from this screen.</p>
+  </main>
+  <div id="toast" class="toast hidden" role="status"></div>
+  <script>
+    const $ = id => document.getElementById(id);
+    let reports = [];
+    let residents = [];
+    let staff = [];
+    const esc = value => String(value ?? "").replace(/[&<>"']/g, character => ({
+      "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+    })[character]);
+    const dateText = value => value ? new Date(value).toLocaleDateString() : "—";
+
+    async function getJson(url) {
+      const response = await fetch(url);
+      if (!response.ok) throw new Error((await response.text()) || `Request failed (${response.status})`);
+      return response.json();
+    }
+
+    function showToast(message, error = false) {
+      const toast = $("toast");
+      toast.textContent = message;
+      toast.classList.toggle("error", error);
+      toast.classList.remove("hidden");
+      clearTimeout(showToast.timeout);
+      showToast.timeout = setTimeout(() => toast.classList.add("hidden"), 4000);
+    }
+
+    function fillResidents() {
+      $("resident").innerHTML = `<option value="">All residents</option>` +
+        residents.map(resident => `<option value="${esc(resident.id)}">${esc(resident.name)}</option>`).join("");
+    }
+
+    function render() {
+      const term = $("query").value.trim().toLocaleLowerCase();
+      const status = $("status").value.toLocaleLowerCase();
+      const residentId = $("resident").value;
+      const residentNames = new Map(residents.map(resident => [resident.id, resident.name]));
+      const staffNames = new Map(staff.map(person => [person.id, person.name]));
+      const filtered = reports.filter(report => {
+        const searchable = `${report.reportNumber} ${residentNames.get(report.prisonerId) || ""} ${report.data?.infractionType || ""} ${(report.data?.consequenceTypes || []).join(" ")} ${report.data?.summary || ""}`.toLocaleLowerCase();
+        return (!term || searchable.includes(term)) &&
+          (!status || (report.reviewStatus || "").toLocaleLowerCase() === status) &&
+          (!residentId || String(report.prisonerId) === residentId);
+      });
+      $("count").textContent = `${filtered.length} report${filtered.length === 1 ? "" : "s"}`;
+      $("results").innerHTML = filtered.length ? filtered.map(report => `<tr>
+        <td><strong>${esc(report.reportNumber)}</strong><div class="hint">Issued ${esc(dateText(report.issueDate))}</div></td>
+        <td>${esc(residentNames.get(report.prisonerId) || `Resident ${report.prisonerId}`)}</td>
+        <td>${esc(report.data?.infractionType || "—")}</td>
+        <td>${esc((report.data?.consequenceTypes || []).join(", ") || "—")}</td>
+        <td>${esc(dateText(report.incidentDate))}</td>
+        <td>${esc(report.staffId ? (staffNames.get(report.staffId) || `Staff ${report.staffId}`) : "Not assigned")}</td>
+        <td><span class="pill">${esc(report.reviewStatus)}</span></td>
+        <td>${esc(report.data?.summary || "—")}</td>
+        <td><a class="button secondary" href="/discipline-report.html?id=${encodeURIComponent(report.id)}">Open</a></td>
+      </tr>`).join("") : `<tr><td class="empty" colspan="9">No reports match these filters.</td></tr>`;
+    }
+
+    async function load() {
+      $("count").textContent = "Loading reports...";
+      try {
+        [reports, residents, staff] = await Promise.all([
+          getJson("/api/discipline-reports"),
+          getJson("/api/Prisoner"),
+          getJson("/api/PrisonerGuard")
+        ]);
+        fillResidents();
+        render();
+      } catch (error) {
+        $("results").innerHTML = `<tr><td class="empty" colspan="9">${esc(error.message)}</td></tr>`;
+        $("count").textContent = "Could not load reports";
+        showToast(error.message, true);
+      }
+    }
+
+    $("query").addEventListener("input", render);
+    $("status").addEventListener("change", render);
+    $("resident").addEventListener("change", render);
+    $("refresh").addEventListener("click", load);
+    load();
+  </script>
+</body>
+</html>
